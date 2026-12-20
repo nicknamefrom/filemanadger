@@ -64,21 +64,6 @@ New-NetFirewallRule -DisplayName "Filemanadger 18080" -Direction Inbound -LocalP
 - `APP_ADMIN_USERNAME` / `APP_ADMIN_PASSWORD` — администратор; если пароль не задан, учётная запись не создаётся
 - `MAIN_SERVICE_PORT` — порт (по умолчанию 18080)
 
-## REST API (курсовая)
-
-| Метод | Путь | Описание |
-|-------|------|----------|
-| POST | `/api/auth/login` | Вход, access + refresh token |
-| POST | `/api/auth/refresh` | Обновление токенов |
-| POST | `/api/auth/register` | Регистрация |
-| POST | `/api/files/upload` | Загрузка файла (multipart) |
-| GET | `/api/files/{id}` | Скачивание |
-| GET | `/api/files` | Список доступных файлов |
-| POST | `/api/files/{id}/share` | Выдача прав |
-| DELETE | `/api/files/{id}` | Удаление |
-
-Лабораторные CRUD-эндпоинты сохранены под `/api/v1/...` (метаданные users/files/shares).
-
 ## Правила шифрования
 
 Файл `src/main/resources/encryption-rules.yaml` — приоритетные правила (уровень доступа ≥2 → ГОСТ, мобильное + файл >100 МБ → ChaCha20, и т.д.).
