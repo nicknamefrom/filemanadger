@@ -1,5 +1,4 @@
-# Скопируйте этот файл в application-dev.yaml и заполните секреты.
-# application-dev.yaml добавлен в .gitignore и не должен попадать в репозиторий.
+# Пример локальной конфигурации. Скопируйте в application-dev.yaml и заполните значения.
 #App
 MAIN_SERVICE_PORT: 18080
 SPRING_PROFILE: dev

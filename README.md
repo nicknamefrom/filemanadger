@@ -18,26 +18,13 @@
 
 - БД: `filemanadger_db`
 - Пользователь: `filemanadger_user`
-- Пароль задайте свой и укажите его в локальном конфиге (см. ниже).
+- Пароль укажите в `application-dev.yaml`.
 
-Параметры подключения задаются в локальных файлах `.env` / `application-dev.yaml`, которые не коммитятся.
+### 2. Настройка
 
-### 2. Локальные секреты
+Скопируйте `src/main/resources/application-dev.yaml.example` в `src/main/resources/application-dev.yaml` и заполните `POSTGRES_PASSWORD`, `JWT_SECRET`, `MASTER_KEY` и `APP_ADMIN_PASSWORD`.
 
-Скопируйте шаблоны и заполните значения:
-
-- `src/main/resources/application-dev.yaml.example` → `src/main/resources/application-dev.yaml`
-- `.env.example` → `.env` (опционально, если вы запускаете приложение с загрузкой переменных из `.env`)
-
-Обязательно задайте:
-
-- `POSTGRES_PASSWORD` — пароль пользователя PostgreSQL;
-- `JWT_SECRET` — случайная строка не короче 32 символов;
-- `MASTER_KEY` — 64 hex-символа (32 байта);
-- `APP_ADMIN_PASSWORD` — пароль администратора; если оставить пустым, администратор автоматически создаваться не будет.
-
-Файлы `application-dev.yaml`, `.env`, `logs/` и `storage/` добавлены в `.gitignore` и не должны попадать в репозиторий.
-`MASTER_KEY` нельзя менять, если в `storage/` уже есть зашифрованные файлы — иначе они не расшифруются.
+Если в `storage/` уже есть зашифрованные файлы, используйте тот же `MASTER_KEY`, иначе они не расшифруются.
 
 ### 3. Запуск на ПК
 
@@ -69,12 +56,12 @@ New-NetFirewallRule -DisplayName "Filemanadger 18080" -Direction Inbound -LocalP
 
 5. Для теста ChaCha20 войдите **не под admin**, загрузите файл **> 100 МБ** — телефон сам отправит мобильный User-Agent.
 
-### Переменные (опционально)
+### Переменные окружения
 
+- `POSTGRES_PASSWORD` — пароль пользователя PostgreSQL
+- `JWT_SECRET` — случайная строка не короче 32 символов
 - `MASTER_KEY` — 64 hex-символа (32 байта)
-- `JWT_SECRET` — секрет для JWT
-- `POSTGRES_PASSWORD` — пароль PostgreSQL
-- `APP_ADMIN_USERNAME` / `APP_ADMIN_PASSWORD` — учётная запись администратора, создаваемая при старте (если пароль не задан, создание пропускается)
+- `APP_ADMIN_USERNAME` / `APP_ADMIN_PASSWORD` — администратор; если пароль не задан, учётная запись не создаётся
 - `MAIN_SERVICE_PORT` — порт (по умолчанию 18080)
 
 ## REST API (курсовая)
