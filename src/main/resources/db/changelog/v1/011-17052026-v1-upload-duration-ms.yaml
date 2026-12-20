@@ -1,0 +1,12 @@
+databaseChangeLog:
+  - changeSet:
+      id: 011_17052026_upload_duration_ms
+      author: filemanadger
+      changes:
+        - addColumn:
+            tableName: files
+            columns:
+              - column:
+                  name: upload_duration_ms
+                  type: BIGINT
+                  remarks: Время обработки загрузки на сервере (мс), для тестов производительности

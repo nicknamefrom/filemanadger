@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secure File Exchange</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<header>
+    <h1>Защищённый обмен файлами</h1>
+    <p class="subtitle">Контекстное шифрование · ACL · автоудаление по TTL</p>
+</header>
+
+<main>
+    <section class="card" id="auth-section">
+        <h2>Вход</h2>
+        <form id="login-form">
+            <label>Имя пользователя<input type="text" id="username" required autocomplete="username"></label>
+            <label>Пароль<input type="password" id="password" required autocomplete="current-password"></label>
+            <button type="submit">Войти</button>
+        </form>
+        <p class="hint auth-footer-hint">Нет аккаунта? <a href="/register.html">Регистрация</a></p>
+        <p id="auth-message" class="message"></p>
+    </section>
+
+    <section class="card hidden" id="app-section">
+        <div class="toolbar">
+            <span id="user-label"></span>
+            <div class="toolbar-actions">
+                <a href="/admin.html" id="admin-panel-link" class="btn-admin hidden">Уровни доступа</a>
+                <button type="button" id="logout-btn">Выйти</button>
+            </div>
+        </div>
+        <h2>Загрузка файла</h2>
+        <form id="upload-form">
+            <label>Файл<input type="file" id="file-input" required></label>
+            <label id="algorithm-field" class="hidden">Алгоритм шифрования (только admin)
+                <select id="algorithm-select">
+                    <option value="">Авто</option>
+                    <option value="AES_256_GCM">AES-256-GCM</option>
+                    <option value="GOST_28147_89">ГОСТ 28147-89</option>
+                    <option value="CHACHA20_POLY1305">ChaCha20-Poly1305</option>
+                </select>
+            </label>
+            <label>Срок хранения (необязательно)
+                <input type="text" id="ttl-input" placeholder="7:00:00:00" pattern="[\d:]+" title="Д:ЧЧ:ММ:СС или ЧЧ:ММ:СС">
+            </label>
+            <p class="hint">Формат TTL: <code>7:00:00:00</code> или <code>0:05:00</code>. Admin может выбрать алгоритм вручную.</p>
+            <button type="submit">Загрузить</button>
+        </form>
+        <p id="upload-result" class="message"></p>
+        <input type="file" id="replace-file-input" class="hidden" aria-hidden="true">
+
+        <h2>Мои и доступные файлы</h2>
+        <button type="button" id="refresh-list">Обновить список</button>
+        <div class="files-table-wrap">
+        <table id="files-table">
+            <thead>
+            <tr>
+                <th class="col-name">Имя</th>
+                <th class="col-enc">Шифрование</th>
+                <th class="col-size">Размер</th>
+                <th class="col-duration">Загрузка</th>
+                <th class="col-expires">Истекает</th>
+                <th class="col-actions"></th>
+            </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+        </div>
+
+        <h2>Поделиться файлом</h2>
+        <p class="hint">★ — ваш файл. Права: READ, WRITE, DELETE, SHARE (битовая маска ACL). Выдать и отозвать доступ может владелец или пользователь с правом SHARE.</p>
+        <form id="share-form">
+            <label>Файл
+                <select id="share-file-id" required>
+                    <option value="">— файл с правом SHARE (★ ваш или общий) —</option>
+                </select>
+            </label>
+            <label>Имя пользователя (кому дать доступ)<input type="text" id="share-username" required placeholder="colleague"></label>
+            <fieldset class="perm-fieldset">
+                <legend>Права</legend>
+                <label class="perm-check"><input type="checkbox" name="perm" value="READ" checked> Чтение — скачивание</label>
+                <label class="perm-check"><input type="checkbox" name="perm" value="WRITE"> Запись — заменить содержимое файла (PUT)</label>
+                <label class="perm-check"><input type="checkbox" name="perm" value="DELETE"> Удаление</label>
+                <label class="perm-check"><input type="checkbox" name="perm" value="SHARE"> Передача прав другим</label>
+            </fieldset>
+            <p class="hint">Можно отметить несколько. Срок доступа гостю совпадает со сроком жизни файла (колонка «Истекает»). В API: <code>READ,WRITE</code>.</p>
+            <button type="submit">Выдать доступ</button>
+        </form>
+        <div class="acl-tools">
+            <button type="button" id="acl-list-btn">Показать ACL выбранного файла</button>
+            <label>Отозвать у пользователя
+                <input type="text" id="revoke-username" placeholder="colleague">
+            </label>
+            <button type="button" id="acl-revoke-btn">Отозвать доступ</button>
+        </div>
+        <pre id="acl-list" class="acl-list hidden"></pre>
+        <p id="share-message" class="message"></p>
+    </section>
+</main>
+
+<script src="/js/app.js"></script>
+</body>
+</html>

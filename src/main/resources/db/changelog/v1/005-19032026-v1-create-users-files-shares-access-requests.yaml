@@ -1,0 +1,272 @@
+databaseChangeLog:
+  - changeSet:
+      id: 005_19032026
+      author: filemanadger
+      changes:
+        - createTable:
+            tableName: users
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: email
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+                    unique: true
+              - column:
+                  name: password_hash
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: full_name
+                  type: VARCHAR(255)
+              - column:
+                  name: is_active
+                  type: BOOLEAN
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+
+        - createIndex:
+            tableName: users
+            indexName: idx_users_email
+            columns:
+              - column:
+                  name: email
+
+        - createTable:
+            tableName: files
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: owner_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+              - column:
+                  name: filename
+                  type: VARCHAR(512)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: file_size
+                  type: BIGINT
+                  constraints:
+                    nullable: false
+              - column:
+                  name: storage_path
+                  type: VARCHAR(1024)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: algorithm
+                  type: VARCHAR(50)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: hash
+                  type: VARCHAR(50)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: expires_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: true
+              - column:
+                  name: created_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+
+        - createIndex:
+            tableName: files
+            indexName: idx_files_owner_id
+            columns:
+              - column:
+                  name: owner_id
+
+        - createIndex:
+            tableName: files
+            indexName: idx_files_filename
+            columns:
+              - column:
+                  name: filename
+
+        - addForeignKeyConstraint:
+            baseTableName: files
+            baseColumnNames: owner_id
+            referencedTableName: users
+            referencedColumnNames: id
+            constraintName: fk_files_owner
+
+        - createTable:
+            tableName: shares
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: file_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+              - column:
+                  name: shared_with_email
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: permission
+                  type: VARCHAR(20)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: token
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: expires_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: true
+              - column:
+                  name: created_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+
+        - createIndex:
+            tableName: shares
+            indexName: idx_shares_file_id
+            columns:
+              - column:
+                  name: file_id
+
+        - createIndex:
+            tableName: shares
+            indexName: idx_shares_shared_with_email
+            columns:
+              - column:
+                  name: shared_with_email
+
+        - addForeignKeyConstraint:
+            baseTableName: shares
+            baseColumnNames: file_id
+            referencedTableName: files
+            referencedColumnNames: id
+            constraintName: fk_shares_file
+
+        - createTable:
+            tableName: access_requests
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: file_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+              - column:
+                  name: user_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+              - column:
+                  name: status
+                  type: VARCHAR(20)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: request_message
+                  type: TEXT
+              - column:
+                  name: reviewed_by
+                  type: UUID
+                  constraints:
+                    nullable: true
+              - column:
+                  name: response_message
+                  type: TEXT
+              - column:
+                  name: reviewed_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: true
+              - column:
+                  name: expires_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: true
+              - column:
+                  name: created_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+
+        - createIndex:
+            tableName: access_requests
+            indexName: idx_access_requests_file_id
+            columns:
+              - column:
+                  name: file_id
+
+        - createIndex:
+            tableName: access_requests
+            indexName: idx_access_requests_user_id
+            columns:
+              - column:
+                  name: user_id
+
+        - createIndex:
+            tableName: access_requests
+            indexName: idx_access_requests_status
+            columns:
+              - column:
+                  name: status
+
+        - addForeignKeyConstraint:
+            baseTableName: access_requests
+            baseColumnNames: file_id
+            referencedTableName: files
+            referencedColumnNames: id
+            constraintName: fk_access_requests_file
+
+        - addForeignKeyConstraint:
+            baseTableName: access_requests
+            baseColumnNames: user_id
+            referencedTableName: users
+            referencedColumnNames: id
+            constraintName: fk_access_requests_user
+
+        - addForeignKeyConstraint:
+            baseTableName: access_requests
+            baseColumnNames: reviewed_by
+            referencedTableName: users
+            referencedColumnNames: id
+            constraintName: fk_access_requests_reviewed_by
+            deferrable: true
+

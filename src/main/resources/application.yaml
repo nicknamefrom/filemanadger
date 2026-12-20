@@ -1,0 +1,110 @@
+spring:
+  application:
+    name: filemanadger
+  profiles:
+    active: ${SPRING_PROFILE:dev}
+
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/${POSTGRES_DB:filemanadger_db}
+    username: ${POSTGRES_USER:filemanadger_user}
+    password: ${POSTGRES_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    show-sql: ${SPRING_JPA_SHOW_SQL:false}
+    generate-ddl: ${SPRING_JPA_GENERATE_DDL:false}
+    hibernate:
+      ddl-auto: ${SPRING_JPA_HIBERNATE_DDL_AUTO:none}
+      lob:
+        non_contextual_creation: ${SPRING_JPA_HIBERNATE_LOB:true}
+    database-platform: ${SPRING_JPA_DATABASE_PLATFORM:org.hibernate.dialect.PostgreSQLDialect}
+    properties:
+      hibernate:
+        generate_statistics: ${SPRING_JPA_GENERATE_STATISTICS:true}
+        jdbc:
+          batch_size: ${SPRING_JPA_BATCH_SIZE:100}
+
+  sql:
+    init:
+      mode: ${SPRING_SQL_INIT_MODE:always}
+
+  liquibase:
+    change-log: ${SPRING_LIQUIBASE_CHANGELOG:classpath:db/changelog/main-changelog.yaml}
+
+  servlet:
+    multipart:
+      max-file-size: ${MULTIPART_MAX_FILE_SIZE:2GB}
+      max-request-size: ${MULTIPART_MAX_REQUEST_SIZE:2GB}
+
+server:
+  port: ${MAIN_SERVICE_PORT:18080}
+  address: ${SERVER_ADDRESS:0.0.0.0}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,metrics,prometheus
+  endpoint:
+    prometheus:
+      enabled: true
+
+# JWT: задайте длинный случайный секрет через JWT_SECRET (значения в репозитории нет)
+app:
+  security:
+    login-max-attempts: ${APP_SECURITY_LOGIN_MAX_ATTEMPTS:5}
+    login-block-minutes: ${APP_SECURITY_LOGIN_BLOCK_MINUTES:5}
+    rate-limit-per-minute: ${APP_SECURITY_RATE_LIMIT_PER_MINUTE:20}
+  jwt:
+    secret-key: ${JWT_SECRET}
+    expiration-ms: ${JWT_EXPIRATION_MS:900000}
+    refresh-expiration-ms: ${JWT_REFRESH_EXPIRATION_MS:604800000}
+  crypto:
+    # MASTER_KEY: 64 hex-символа (32 байта), задаётся через окружение или application-dev.yaml
+    master-key: ${MASTER_KEY}
+    rules-path: classpath:encryption-rules.yaml
+  storage:
+    base-path: ${STORAGE_PATH:storage}
+    # Для больших confidential-файлов: 1 проход затирания вместо 3
+    secure-delete:
+      max-passes: ${SECURE_DELETE_MAX_PASSES:3}
+      large-file-threshold-bytes: ${SECURE_DELETE_LARGE_THRESHOLD:10485760}
+      large-file-passes: ${SECURE_DELETE_LARGE_PASSES:1}
+      buffer-size: ${SECURE_DELETE_BUFFER_SIZE:65536}
+  files:
+    default-ttl-seconds: ${DEFAULT_TTL_SECONDS:604800}
+    cleanup-cron: ${CLEANUP_CRON:0 */5 * * * *}
+  admin:
+    seed: ${APP_ADMIN_SEED:true}
+    username: ${APP_ADMIN_USERNAME:admin}
+    password: ${APP_ADMIN_PASSWORD:}
+
+debug: ${SPRING_BOOT_DEBUG:false}
+
+springdoc:
+  api-docs:
+    enabled: ${SPRING_DOC_API_DOCS_ENABLED:true}
+  swagger-ui:
+    enabled: ${SPRING_DOC_SWAGGER_UI_ENABLED:true}
+    doc-expansion: ${SPRING_DOC_SWAGGER_UI_DOC_EXPANSION:none}
+
+logging:
+  enabled: ${LOGGING_ENABLED:true}
+  metric-enabled: ${LOGGING_METRIC_ENABLED:true}
+  request-logging-enabled: ${LOGGING_REQUEST_LOGGING:true}
+  file:
+    json-path: ${LOG_JSON_FILE:logs/application-json.log}
+
+  level:
+    root: ${LOGGING_LEVEL_ROOT:INFO}
+    com.filemanadger: ${LOGGING_LEVEL_APP:INFO}
+    com.logging: ${LOGGING_LEVEL_COM_LOGGING:DEBUG}
+    org.springframework.web: ${LOGGING_LEVEL_SPRING_WEB:INFO}
+    # Hibernate / JDBC: без «мусора» в консоли (SQL, bind, batch, метрики сессии)
+    org.hibernate.SQL: ${LOGGING_LEVEL_HIBERNATE_SQL:WARN}
+    org.hibernate.orm.jdbc.bind: ${LOGGING_LEVEL_HIBERNATE_BIND:WARN}
+    org.hibernate.orm.jdbc.batch: ${LOGGING_LEVEL_HIBERNATE_BATCH:WARN}
+    org.hibernate.engine.jdbc.spi.SqlExceptionHelper: ${LOGGING_LEVEL_HIBERNATE_SQL_EX:WARN}
+    org.hibernate.engine.internal.StatisticalLoggingSessionEventListener: ${LOGGING_LEVEL_HIBERNATE_STATS:WARN}
+    org.hibernate.stat: ${LOGGING_LEVEL_HIBERNATE_STAT:WARN}
+    org.postgresql: ${LOGGING_LEVEL_POSTGRESQL:WARN}

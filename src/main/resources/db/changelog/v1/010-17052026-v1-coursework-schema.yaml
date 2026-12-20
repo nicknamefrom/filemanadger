@@ -1,0 +1,108 @@
+databaseChangeLog:
+  - changeSet:
+      id: 010_17052026_coursework
+      author: filemanadger
+      changes:
+        - addColumn:
+            tableName: users
+            columns:
+              - column:
+                  name: access_level
+                  type: INT
+                  defaultValueNumeric: 0
+                  constraints:
+                    nullable: false
+
+        - addColumn:
+            tableName: files
+            columns:
+              - column:
+                  name: media_type
+                  type: VARCHAR(255)
+              - column:
+                  name: encrypted_key
+                  type: BYTEA
+              - column:
+                  name: iv
+                  type: BYTEA
+              - column:
+                  name: deleted
+                  type: BOOLEAN
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false
+              - column:
+                  name: confidential
+                  type: BOOLEAN
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false
+
+        - dropNotNullConstraint:
+            tableName: files
+            columnName: hash
+            columnDataType: VARCHAR(50)
+
+        - createIndex:
+            tableName: files
+            indexName: idx_files_expires_at
+            columns:
+              - column:
+                  name: expires_at
+
+        - createTable:
+            tableName: file_acl
+            columns:
+              - column:
+                  name: file_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+              - column:
+                  name: user_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+              - column:
+                  name: permission_mask
+                  type: INT
+                  constraints:
+                    nullable: false
+              - column:
+                  name: granted_by
+                  type: UUID
+              - column:
+                  name: granted_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: expires_at
+                  type: TIMESTAMP
+
+        - addPrimaryKey:
+            tableName: file_acl
+            columnNames: file_id, user_id
+            constraintName: pk_file_acl
+
+        - addForeignKeyConstraint:
+            baseTableName: file_acl
+            baseColumnNames: file_id
+            referencedTableName: files
+            referencedColumnNames: id
+            constraintName: fk_file_acl_file
+            onDelete: CASCADE
+
+        - addForeignKeyConstraint:
+            baseTableName: file_acl
+            baseColumnNames: user_id
+            referencedTableName: users
+            referencedColumnNames: id
+            constraintName: fk_file_acl_user
+
+        - createIndex:
+            tableName: file_acl
+            indexName: idx_file_acl_user_id
+            columns:
+              - column:
+                  name: user_id

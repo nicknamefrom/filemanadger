@@ -1,0 +1,11 @@
+databaseChangeLog:
+  - changeSet:
+      id: 009_16042026_drop_products_if_present
+      author: filemanadger
+      preConditions:
+        - onFail: MARK_RAN
+        - tableExists:
+            tableName: products
+      changes:
+        - dropTable:
+            tableName: products

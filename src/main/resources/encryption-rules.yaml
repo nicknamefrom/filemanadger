@@ -1,0 +1,36 @@
+defaultAlgorithm: AES_256_GCM
+
+rules:
+
+  - priority: 1
+
+    algorithm: GOST_28147_89
+
+    conditions:
+
+      accessLevelEq: 2
+
+  - priority: 2
+
+    algorithm: CHACHA20_POLY1305
+
+    conditions:
+
+      fileSizeGt: 104857600
+
+      deviceContains:
+
+        - Android
+
+        - iPhone
+
+        - iPad
+
+  - priority: 3
+
+    algorithm: AES_256_GCM
+
+    conditions:
+
+      mediaTypeStartsWith: video/
+

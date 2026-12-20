@@ -1,0 +1,14 @@
+databaseChangeLog:
+  - changeSet:
+      id: 007_16042026_user_role
+      author: filemanadger
+      changes:
+        - addColumn:
+            tableName: users
+            columns:
+              - column:
+                  name: role
+                  type: VARCHAR(20)
+                  defaultValue: USER
+                  constraints:
+                    nullable: false

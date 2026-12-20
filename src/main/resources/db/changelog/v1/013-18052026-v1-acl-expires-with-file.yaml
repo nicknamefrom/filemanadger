@@ -1,0 +1,13 @@
+databaseChangeLog:
+  - changeSet:
+      id: 013_18052026_acl_expires_with_file
+      author: filemanadger
+      changes:
+        - sql:
+            sql: >
+              UPDATE file_acl a
+              SET expires_at = f.expires_at
+              FROM files f
+              WHERE a.file_id = f.id
+                AND a.expires_at IS NULL
+                AND f.expires_at IS NOT NULL

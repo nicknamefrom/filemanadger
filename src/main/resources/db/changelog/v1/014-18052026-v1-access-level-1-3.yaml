@@ -1,0 +1,9 @@
+databaseChangeLog:
+  - changeSet:
+      id: 014_18052026_access_level_1_3
+      author: filemanadger
+      changes:
+        - sql:
+            sql: UPDATE users SET access_level = 3 WHERE role = 'ADMIN'
+        - sql:
+            sql: UPDATE users SET access_level = 1 WHERE role = 'USER' AND access_level NOT IN (1, 2)

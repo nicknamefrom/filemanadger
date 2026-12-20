@@ -1,0 +1,48 @@
+# Скопируйте этот файл в application-dev.yaml и заполните секреты.
+# application-dev.yaml добавлен в .gitignore и не должен попадать в репозиторий.
+#App
+MAIN_SERVICE_PORT: 18080
+SPRING_PROFILE: dev
+#PostgreSQL
+POSTGRES_HOST: localhost
+POSTGRES_PORT: 5432
+POSTGRES_DB: filemanadger_db
+POSTGRES_USER: filemanadger_user
+# Обязательно: раскомментируйте и укажите свой пароль PostgreSQL
+# POSTGRES_PASSWORD:
+
+# Обязательно: раскомментируйте и задайте свои значения
+# JWT_SECRET:
+# MASTER_KEY:
+
+# Учётная запись администратора (создаётся при старте, если задан пароль)
+APP_ADMIN_USERNAME: admin
+# APP_ADMIN_PASSWORD:
+
+# JPA / Hibernate
+SPRING_JPA_SHOW_SQL: false
+SPRING_JPA_GENERATE_DDL: false
+SPRING_JPA_HIBERNATE_DDL_AUTO: none
+SPRING_JPA_DATABASE_PLATFORM: org.hibernate.dialect.PostgreSQLDialect
+SPRING_JPA_HIBERNATE_LOB: true
+SPRING_JPA_GENERATE_STATISTICS: false
+SPRING_JPA_BATCH_SIZE: 100
+
+# SQL init
+SPRING_SQL_INIT_MODE: always
+
+# Liquibase
+SPRING_LIQUIBASE_CHANGELOG: classpath:db/changelog/main-changelog.yaml
+
+# Swagger / OpenAPI
+SPRING_DOC_API_DOCS_ENABLED: true
+SPRING_DOC_SWAGGER_UI_ENABLED: true
+SPRING_DOC_SWAGGER_UI_DOC_EXPANSION: none
+
+# Logging
+LOGGING_ENABLED: true
+LOGGING_METRIC_ENABLED: true
+LOGGING_REQUEST_LOGGING: true
+
+LOGGING_LEVEL_COM_LOGGING: DEBUG
+LOGGING_LEVEL_SPRING_WEB: INFO

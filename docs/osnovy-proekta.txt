@@ -1,0 +1,293 @@
+================================================================================
+  FILEMANADGER — ОСНОВНЫЕ МОМЕНТЫ КОДА (справочник)
+  Проект: защищённый обмен файлами (курсовая)
+================================================================================
+
+1. ГДЕ ПРОИСХОДИТ ШИФРОВАНИЕ
+--------------------------------------------------------------------------------
+
+  Шифрование выполняется НА СЕРВЕРЕ (Spring Boot, Java), а не в браузере
+  и не на телефоне.
+
+  Клиент (index.html, app.js) отправляет файл в открытом виде по HTTPS
+  в multipart-запросе. Сервер читает поток, шифрует и пишет на диск.
+
+  Основной код:
+    • src/main/java/com/filemanadger/service/impl/FileServiceImpl.java
+      — upload():  plain → CipherOutputStream → диск
+      — download(): диск → CipherInputStream → plaintext в память
+      — replace(): перезапись с новым шифрованием (право WRITE)
+
+  Алгоритмы (стратегии):
+    • src/main/java/com/filemanadger/crypto/AesGcmEncryptionStrategy.java
+      AES/GCM/NoPadding, IV 12 байт
+    • src/main/java/com/filemanadger/crypto/ChaCha20EncryptionStrategy.java
+      ChaCha20-Poly1305, nonce 12 байт
+    • src/main/java/com/filemanadger/crypto/GostEncryptionStrategy.java
+      GOST28147/CTR/NoPadding (Bouncy Castle)
+
+  Выбор алгоритма:
+    • src/main/java/com/filemanadger/crypto/EncryptionStrategyFactory.java
+    • Правила: src/main/resources/encryption-rules.yaml
+    • Контекст: EncryptionContext (размер, mediaType, accessLevel, TTL, User-Agent)
+
+  Ключи:
+    • На каждый файл — случайный ключ 32 байта (MasterKeyService.generateFileKey)
+    • В БД хранится encrypted_key — ключ файла, обёрнутый мастер-ключом AES-GCM
+    • Мастер-ключ: app.crypto.master-key в application.yaml (64 hex = 32 байта)
+    • IV/nonce файла — в колонке iv (таблица files)
+
+  Уровни доступа пользователя (access_level):
+    1 — обычный: алгоритм по encryption-rules.yaml
+    2 — всегда ГОСТ при загрузке (правило accessLevelEq: 2)
+    3 — админ: может вручную выбрать алгоритм; иначе правила yaml
+
+  Ручной выбор алгоритма (только admin / access_level 3):
+    POST /api/files/upload?algorithm=AES_256_GCM|GOST_28147_89|CHACHA20_POLY1305
+
+
+2. КАК ПЕРЕДАЮТСЯ ФАЙЛЫ (типы данных, протокол)
+--------------------------------------------------------------------------------
+
+  Транспорт (клиент → сервер):
+    • HTTP(S), Content-Type: multipart/form-data
+    • Поле формы: file (MultipartFile на сервере)
+    • Заголовок Authorization: Bearer <JWT access token>
+    • User-Agent передаётся в заголовке (для правил шифрования)
+
+  На сервере при загрузке:
+    • MultipartFile → InputStream (байтовый поток)
+    • Шифрование потоково: CipherOutputStream поверх OutputStream хранилища
+    • Тип в Java: byte[] только при скачивании (readAllBytes после расшифровки)
+
+  Ответ API загрузки — JSON (FileUploadResponse):
+    id (UUID), filename (String), algorithm (String),
+    expiresAt (LocalDateTime), uploadDurationMs (long)
+
+  Скачивание:
+    • GET /api/files/{id}
+    • Ответ: application/octet-stream, тело — расшифрованные байты файла
+    • Content-Disposition: attachment; filename=...
+
+  Метаданные списка — JSON (FileMetadataResponse):
+    id, filename, fileSize, algorithm, mediaType, expiresAt, createdAt,
+    isOwner, permissions, canDelete, canWrite, canShare, uploadDurationMs
+
+  База данных (PostgreSQL):
+    • Таблица files: UUID id, owner_id, filename, file_size, storage_path,
+      algorithm, media_type, encrypted_key (bytea), iv (bytea),
+      confidential, deleted, expires_at, created_at, upload_duration_ms
+    • Таблица file_acl: права доступа (битовая маска)
+    • Таблица users: username, email, password_hash, role, access_level
+
+  Файлы на диске:
+    • Каталог: app.storage.base-path (по умолчанию storage/)
+    • Имя/путь: по UUID файла (FileStorageService)
+    • На диске лежит ЗАШИФРОВАННОЕ содержимое
+
+
+3. КАКИЕ ФАЙЛЫ МОЖНО ПРИКРЕПЛЯТЬ
+--------------------------------------------------------------------------------
+
+  Ограничения по типу (расширению, MIME) в коде НЕТ.
+  Можно загружать любые файлы: видео, документы, архивы, скрипты и т.д.
+
+  Ограничения по размеру:
+    • spring.servlet.multipart.max-file-size: по умолчанию 2GB
+    • max-request-size: по умолчанию 2GB
+    (application.yaml, переменные MULTIPART_MAX_FILE_SIZE / MULTIPART_MAX_REQUEST_SIZE)
+
+  MIME-тип:
+    • Берётся из MultipartFile.getContentType()
+    • Если неизвестен — application/octet-stream
+    • Сохраняется в БД (media_type) и используется в правилах шифрования
+      (например mediaTypeStartsWith: video/ → AES)
+
+  В веб-интерфейсе <input type="file"> без атрибута accept — любой файл.
+
+
+4. ПРАВИЛА ШИФРОВАНИЯ (encryption-rules.yaml)
+--------------------------------------------------------------------------------
+
+  Приоритет 1: access_level = 2 → GOST_28147_89
+  Приоритет 2: размер > 104857600 байт (100 MiB) И User-Agent содержит
+               Android / iPhone / iPad → CHACHA20_POLY1305
+  Приоритет 3: mediaType начинается с video/ → AES_256_GCM
+  Иначе: defaultAlgorithm → AES_256_GCM
+
+  Важно: fileSizeGt — строго «больше», ровно 100 MiB правило 2 не срабатывает.
+
+
+5. АУТЕНТИФИКАЦИЯ И API
+--------------------------------------------------------------------------------
+
+  Вход / регистрация:
+    • POST /api/auth/login      — JSON { username, password }
+    • POST /api/auth/register   — JSON
+    • POST /api/auth/refresh    — JSON { refreshToken }
+
+  Файлы (нужен JWT):
+    • POST   /api/files/upload          — multipart + ?ttl=&algorithm=
+    • GET    /api/files                  — список доступных
+    • GET    /api/files/{id}             — скачать
+    • PUT    /api/files/{id}             — перезапись (WRITE)
+    • DELETE /api/files/{id}             — удалить
+    • POST   /api/files/{id}/share       — JSON { targetUsername, permissions, ttl? }
+    • GET    /api/files/{id}/acl         — список ACL
+    • DELETE /api/files/{id}/share?targetUsername=...
+
+  Админ (роль ADMIN):
+    • GET  /api/admin/users/access
+    • GET  /api/admin/users
+    • PUT  /api/admin/users/{id}/access-level  — уровни 1 или 2
+
+  UI:
+    • /index.html — загрузка, список, ACL
+    • /admin.html — уровни доступа пользователей
+    • /register.html — регистрация
+
+
+6. ACL (права на файл)
+--------------------------------------------------------------------------------
+
+  Битовая маска (FilePermission):
+    READ=1, WRITE=2, DELETE=4, SHARE=8
+  Владелец: все права.
+  SHARE — выдать/отозвать доступ другим.
+  WRITE — перезапись файла (PUT).
+  Срок ACL по умолчанию = expiresAt файла.
+
+
+7. TTL И АВТОУДАЛЕНИЕ
+--------------------------------------------------------------------------------
+
+  TTL при загрузке:
+    • Параметр ?ttl= в формате Д:ЧЧ:ММ:СС или ЧЧ:ММ:СС
+    • Пример: 7:00:00:00 (7 дней), 0:05:00 (5 минут)
+    • По умолчанию: app.files.default-ttl-seconds (604800 = 7 дней)
+
+  Планировщик:
+    • CleanupScheduler — cron по умолчанию каждые 5 минут
+    • FileServiceImpl.cleanupExpiredFiles() — удаление просроченных
+    • Логи INFO: «Автоудаление: …» при удалении
+
+  После истечения срока файл недоступен для скачивания; планировщик
+  вызывает ту же логику удаления, что и кнопка «Удалить» (см. раздел 8).
+
+
+8. БЕЗОПАСНОЕ УДАЛЕНИЕ (secure delete)
+--------------------------------------------------------------------------------
+
+  Где в коде:
+    • LocalFileStorageService.secureDelete() — затирание и удаление с диска
+    • FileServiceImpl.removeFile() — общая точка удаления
+    • FileDeletionMarker.markDeleted() — запись в БД в отдельной транзакции
+    • Вызовы: DELETE /api/files/{id}, автоудаление (CleanupScheduler)
+
+  Когда применяется «безопасное» удаление:
+    При загрузке файлу выставляется флаг confidential=true, если у владельца
+    access_level >= 2 (уровень ГОСТ или админ, т.е. 2 или 3).
+    Для confidential=true перед удалением файла с диска выполняется затирание.
+    Для обычных пользователей (уровень 1, confidential=false) файл просто
+    удаляется с диска без перезаписи (быстро).
+
+  Порядок операций при удалении:
+    1) Проверка прав DELETE (AclManager)
+    2) В БД: revoked ACL, deleted=true (отдельная транзакция REQUIRES_NEW)
+       — файл сразу пропадает из списка, даже если затирание долгое
+    3) На диске: secureDelete() или обычное удаление
+    4) При ошибке диска — в лог WARN; запись в БД уже помечена удалённой
+
+  Как работает secureDelete (LocalFileStorageService):
+    • Путь: storage/XX/<uuid>.enc (зашифрованное содержимое)
+    • Если файла нет — выход
+    • Если confidential=false — сразу Files.deleteIfExists(path)
+    • Если confidential=true:
+        a) Узнать размер файла на диске
+        b) Перезаписать файл случайными байтами (SecureRandom):
+           — файл <= 10 МБ (порог по умолчанию): 3 прохода
+           — файл > 10 МБ: 1 проход (чтобы не упираться в таймаут HTTP)
+        c) Буфер записи: 64 КБ (по умолчанию)
+        d) Каждый проход: открыть файл на запись с TRUNCATE, записать
+           ровно столько байт, сколько был размер файла
+        e) Лог INFO: id, размер, число проходов, время затирания (мс)
+        f) Files.deleteIfExists(path) — физическое удаление
+
+  Настройки (application.yaml → app.storage.secure-delete):
+    • max-passes: 3                    — проходы для «небольших» файлов
+    • large-file-threshold-bytes: 10485760  — порог 10 МБ
+    • large-file-passes: 1             — проходы для больших файлов
+    • buffer-size: 65536               — размер буфера затирания
+    Переменные окружения: SECURE_DELETE_MAX_PASSES, SECURE_DELETE_LARGE_THRESHOLD,
+    SECURE_DELETE_LARGE_PASSES, SECURE_DELETE_BUFFER_SIZE
+
+  Зачем это нужно:
+    После удаления нельзя восстановить содержимое с диска простым undelete —
+    область перезаписана случайными данными. Ключ файла в БД остаётся только
+    у помеченной deleted записи; для доступа файл уже недоступен.
+
+  Ограничения:
+    • Затирается файл на диске (.enc), а не расшифрованная копия
+    • Это не гарантия на уровне железа (SSD/кэш могут оставлять копии)
+    • Удаление больших confidential-файлов (100 МБ) занимает дольше;
+      в UI показывается «Удаление… для больших файлов это может занять до минуты»
+
+
+9. ЧТО ИЗМЕРЯЕТ uploadDurationMs
+--------------------------------------------------------------------------------
+
+  Время на сервере от начала upload() до сохранения в БД:
+  чтение multipart + шифрование + запись на диск + INSERT.
+  Сеть с телефона/ПК в этот счётчик обычно почти не входит
+  (тело запроса часто уже принято до вызова контроллера).
+  Используется для сравнения скорости алгоритмов на сервере.
+
+
+10. БЕЗОПАСНОСТЬ (кратко)
+--------------------------------------------------------------------------------
+
+  • Пароли: BCrypt (password_hash)
+  • API: stateless JWT (access + refresh)
+  • CSRF отключён (REST + JWT)
+  • Конфиденциальные файлы (access_level >= 2): флаг confidential,
+    при удалении — secure delete (подробно в разделе 8)
+  • Шифрование at rest на сервере; это НЕ end-to-end:
+    сервер видит plaintext при upload/download
+
+
+11. КЛЮЧЕВЫЕ ФАЙЛЫ ПРОЕКТА
+--------------------------------------------------------------------------------
+
+  Контроллеры:
+    SecureFileController.java      — /api/files/*
+    CourseworkAuthController.java  — /api/auth/*
+    AdminUserController.java       — /api/admin/users/*
+
+  Сервисы:
+    FileServiceImpl.java, FileDeletionMarker.java, AuthServiceImpl.java,
+    AdminUserServiceImpl.java
+
+  Хранилище:
+    storage/LocalFileStorageService.java, storage/FileStorageService.java
+
+  Криптография:
+    crypto/*, encryption-rules.yaml, MasterKeyService.java
+
+  Безопасность:
+    SecurityConfig.java, JwtService.java, JwtAuthenticationFilter.java
+
+  Сущности:
+    FileEntity.java, User.java, FileAclEntry.java
+
+  Фронтенд:
+    static/index.html, static/js/app.js, static/admin.html, static/js/admin.js
+
+  Конфиг:
+    application.yaml, application-dev.yaml
+
+  Миграции БД:
+    src/main/resources/db/changelog/
+
+================================================================================
+  Дата справочника: май 2026
+================================================================================

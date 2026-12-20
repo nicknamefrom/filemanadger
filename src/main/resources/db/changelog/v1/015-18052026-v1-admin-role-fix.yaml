@@ -1,0 +1,7 @@
+databaseChangeLog:
+  - changeSet:
+      id: 015_18052026_admin_role_fix
+      author: filemanadger
+      changes:
+        - sql:
+            sql: UPDATE users SET role = 'ADMIN', access_level = 3 WHERE LOWER(username) = 'admin'

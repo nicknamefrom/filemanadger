@@ -1,0 +1,21 @@
+databaseChangeLog:
+  - include:
+      file: db/changelog/v1/005-19032026-v1-create-users-files-shares-access-requests.yaml
+  - include:
+      file: db/changelog/v1/006-06042026-v1-add-username-to-users.yaml
+  - include:
+      file: db/changelog/v1/007-16042026-v1-add-user-role.yaml
+  - include:
+      file: db/changelog/v1/009-16042026-v1-drop-products-table.yaml
+  - include:
+      file: db/changelog/v1/010-17052026-v1-coursework-schema.yaml
+  - include:
+      file: db/changelog/v1/011-17052026-v1-upload-duration-ms.yaml
+  - include:
+      file: db/changelog/v1/012-17052026-v1-admin-access-level.yaml
+  - include:
+      file: db/changelog/v1/013-18052026-v1-acl-expires-with-file.yaml
+  - include:
+      file: db/changelog/v1/014-18052026-v1-access-level-1-3.yaml
+  - include:
+      file: db/changelog/v1/015-18052026-v1-admin-role-fix.yaml

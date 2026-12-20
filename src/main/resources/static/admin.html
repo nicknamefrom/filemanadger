@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Уровни доступа — Admin</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<header>
+    <h1>Управление уровнями доступа</h1>
+    <p class="subtitle">Только для роли ADMIN · уровни 1–2 для пользователей</p>
+</header>
+
+<main id="admin-app" class="hidden">
+    <section class="card">
+        <div class="toolbar">
+            <a href="/" class="btn-link">← К файлам</a>
+            <button type="button" id="logout-btn">Выйти</button>
+        </div>
+
+        <p class="hint">
+            <strong>1</strong> — обычный (AES / ChaCha по правилам);
+            <strong>2</strong> — всегда ГОСТ.
+            <strong>Уровень 3 и роль ADMIN</strong> нельзя назначить другим — только у системного admin.
+            После смены уровня пользователь должен <strong>выйти и войти снова</strong>.
+        </p>
+
+        <form id="access-form">
+            <label>Пользователь
+                <select id="user-select" required>
+                    <option value="">— загрузка… —</option>
+                </select>
+            </label>
+            <label>Уровень доступа
+                <select id="access-level" required>
+                    <option value="1">1 — обычный пользователь</option>
+                    <option value="2">2 — ГОСТ при загрузке</option>
+                </select>
+            </label>
+            <button type="submit" id="access-save-btn">Сохранить</button>
+        </form>
+        <p id="admin-message" class="message"></p>
+
+        <h2>Все пользователи</h2>
+        <table id="users-table">
+            <thead>
+            <tr>
+                <th>Имя</th>
+                <th>Роль</th>
+                <th>Уровень</th>
+            </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </section>
+</main>
+
+<p id="admin-denied" class="message err" style="max-width:900px;margin:1rem auto;padding:0 1.5rem;"></p>
+
+<script src="/js/admin.js"></script>
+</body>
+</html>

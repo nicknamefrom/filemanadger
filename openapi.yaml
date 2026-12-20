@@ -1,0 +1,1056 @@
+openapi: 3.0.1
+info:
+  title: OpenAPI definition
+  version: v0
+servers:
+- url: http://localhost:8085
+  description: Generated server url
+tags:
+- name: Files
+  description: CRUD операции для файлов
+- name: AccessRequests
+  description: CRUD операции для запросов на доступ
+- name: Shares
+  description: CRUD операции для шаринга файлов
+- name: Users
+  description: CRUD операции для пользователей
+paths:
+  /api/v1/users/{id}:
+    get:
+      tags:
+      - Users
+      summary: Получение пользователя по ID
+      description: Возвращает пользователя по идентификатору
+      operationId: getById
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "400":
+          description: Некорректный запрос
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        "500":
+          description: Ошибка на сервере
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        "404":
+          description: Пользователь не найден
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        "200":
+          description: Пользователь найден
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/UserResponse'
+    put:
+      tags:
+      - Users
+      summary: Обновление пользователя
+      description: Полностью обновляет запись пользователя по ID
+      operationId: update
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserRequest'
+        required: true
+      responses:
+        "400":
+          description: Некорректный запрос
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        "500":
+          description: Ошибка на сервере
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        "200":
+          description: Пользователь успешно обновлён
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/UserResponse'
+        "404":
+          description: Пользователь не найден
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    delete:
+      tags:
+      - Users
+      summary: Удаление пользователя
+      description: Удаляет пользователя по ID
+      operationId: delete
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "400":
+          description: Некорректный запрос
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        "500":
+          description: Ошибка на сервере
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        "404":
+          description: Пользователь не найден
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        "204":
+          description: Пользователь успешно удалён
+  /api/v1/shares/{id}:
+    get:
+      tags:
+      - Shares
+      summary: Получение шаринга по ID
+      description: Возвращает запись шаринга по идентификатору
+      operationId: getById_1
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "400":
+          description: Некорректный запрос
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        "500":
+          description: Ошибка на сервере
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        "200":
+          description: Шаринг найден
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ShareResponse'
+        "404":
+          description: Шаринг не найден
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    put:
+      tags:
+      - Shares
+      summary: Обновление шаринга
+      description: Полностью обновляет запись шаринга по ID
+      operationId: update_1
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ShareRequest'
+        required: true
+      responses:
+        "400":
+          description: Некорректный запрос
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        "500":
+          description: Ошибка на сервере
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        "404":
+          description: Шаринг или файл не найден
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        "200":
+          description: Шаринг успешно обновлён
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ShareResponse'
+    delete:
+      tags:
+      - Shares
+      summary: Удаление шаринга
+      description: Удаляет запись шаринга по ID
+      operationId: delete_1
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "400":
+          description: Некорректный запрос
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        "500":
+          description: Ошибка на сервере
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        "404":
+          description: Шаринг не найден
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        "204":
+          description: Шаринг успешно удалён
+  /api/v1/files/{id}:
+    get:
+      tags:
+      - Files
+      summary: Получение файла по ID
+      description: Возвращает файл по идентификатору
+      operationId: getById_2
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "400":
+          description: Некорректный запрос
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        "500":
+          description: Ошибка на сервере
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        "404":
+          description: Файл не найден
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        "200":
+          description: Файл найден
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/FileResponse'
+    put:
+      tags:
+      - Files
+      summary: Обновление файла
+      description: Полностью обновляет запись файла по ID
+      operationId: update_2
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FileRequest'
+        required: true
+      responses:
+        "200":
+          description: Файл успешно обновлён
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/FileResponse'
+        "400":
+          description: Некорректный запрос
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        "500":
+          description: Ошибка на сервере
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        "404":
+          description: Файл или владелец не найден
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    delete:
+      tags:
+      - Files
+      summary: Удаление файла
+      description: Удаляет файл по ID
+      operationId: delete_2
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "400":
+          description: Некорректный запрос
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        "500":
+          description: Ошибка на сервере
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        "404":
+          description: Файл не найден
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        "204":
+          description: Файл успешно удалён
+  /api/v1/access-requests/{id}:
+    get:
+      tags:
+      - AccessRequests
+      summary: Получение запроса на доступ по ID
+      description: Возвращает запрос на доступ по идентификатору
+      operationId: getById_3
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "400":
+          description: Некорректный запрос
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        "500":
+          description: Ошибка на сервере
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        "404":
+          description: Запрос не найден
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        "200":
+          description: Запрос найден
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/AccessRequestResponse'
+    put:
+      tags:
+      - AccessRequests
+      summary: Обновление запроса на доступ
+      description: Полностью обновляет запись запроса по ID
+      operationId: update_3
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AccessRequestRequest'
+        required: true
+      responses:
+        "400":
+          description: Некорректный запрос
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        "500":
+          description: Ошибка на сервере
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        "404":
+          description: Запрос не найден
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        "200":
+          description: Запрос успешно обновлён
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/AccessRequestResponse'
+    delete:
+      tags:
+      - AccessRequests
+      summary: Удаление запроса на доступ
+      description: Удаляет запись запроса на доступ по ID
+      operationId: delete_3
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "400":
+          description: Некорректный запрос
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        "500":
+          description: Ошибка на сервере
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        "404":
+          description: Запрос не найден
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        "204":
+          description: Запрос успешно удалён
+  /api/v1/users:
+    get:
+      tags:
+      - Users
+      summary: Получение всех пользователей
+      description: Возвращает список всех пользователей
+      operationId: getAll
+      responses:
+        "200":
+          description: Список пользователей
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/UserResponse'
+        "400":
+          description: Некорректный запрос
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        "500":
+          description: Ошибка на сервере
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    post:
+      tags:
+      - Users
+      summary: Создание пользователя
+      description: Создаёт новую запись пользователя
+      operationId: create
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserRequest'
+        required: true
+      responses:
+        "400":
+          description: Некорректный запрос
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        "500":
+          description: Ошибка на сервере
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        "201":
+          description: Пользователь успешно создан
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/UserResponse'
+  /api/v1/shares:
+    get:
+      tags:
+      - Shares
+      summary: Получение всех шарингов
+      description: Возвращает список всех записей шаринга
+      operationId: getAll_1
+      responses:
+        "400":
+          description: Некорректный запрос
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        "500":
+          description: Ошибка на сервере
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        "200":
+          description: Список шарингов
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ShareResponse'
+    post:
+      tags:
+      - Shares
+      summary: Создание шаринга
+      description: Создаёт новую запись шаринга файла
+      operationId: create_1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ShareRequest'
+        required: true
+      responses:
+        "400":
+          description: Некорректный запрос
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        "500":
+          description: Ошибка на сервере
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        "404":
+          description: Файл не найден
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        "201":
+          description: Шаринг успешно создан
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ShareResponse'
+  /api/v1/files:
+    get:
+      tags:
+      - Files
+      summary: Получение всех файлов
+      description: Возвращает список всех файлов
+      operationId: getAll_2
+      responses:
+        "400":
+          description: Некорректный запрос
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        "500":
+          description: Ошибка на сервере
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        "200":
+          description: Список файлов
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/FileResponse'
+    post:
+      tags:
+      - Files
+      summary: Создание файла
+      description: Создаёт новую запись файла
+      operationId: create_2
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FileRequest'
+        required: true
+      responses:
+        "400":
+          description: Некорректный запрос
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        "500":
+          description: Ошибка на сервере
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        "201":
+          description: Файл успешно создан
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/FileResponse'
+        "404":
+          description: Владелец файла не найден
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/v1/access-requests:
+    get:
+      tags:
+      - AccessRequests
+      summary: Получение всех запросов на доступ
+      description: Возвращает список запросов на доступ
+      operationId: getAll_3
+      responses:
+        "200":
+          description: Список запросов
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AccessRequestResponse'
+        "400":
+          description: Некорректный запрос
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        "500":
+          description: Ошибка на сервере
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    post:
+      tags:
+      - AccessRequests
+      summary: Создание запроса на доступ
+      description: Создаёт новую запись запроса на доступ
+      operationId: create_3
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AccessRequestRequest'
+        required: true
+      responses:
+        "400":
+          description: Некорректный запрос
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        "500":
+          description: Ошибка на сервере
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        "404":
+          description: Файл или пользователь не найдены
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        "201":
+          description: Запрос успешно создан
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/AccessRequestResponse'
+components:
+  schemas:
+    UserRequest:
+      required:
+      - email
+      - isActive
+      - passwordHash
+      type: object
+      properties:
+        email:
+          type: string
+          description: Email пользователя
+          example: john@example.com
+        passwordHash:
+          type: string
+          description: Пароль пользователя в виде hash
+          example: $2a$10$...
+        fullName:
+          type: string
+          description: Полное имя пользователя
+          example: John Doe
+        isActive:
+          type: boolean
+          description: Активен ли пользователь
+          example: true
+      description: Запрос объекта пользователя на создание или обновление
+    ErrorResponse:
+      type: object
+      properties:
+        timestamp:
+          type: string
+          description: Время возникновения ошибки
+          format: date-time
+        status:
+          type: integer
+          description: Http статус ошибки
+          format: int32
+          example: 400
+        error:
+          type: string
+          description: Краткое описание ошибки
+          example: Bad Request
+        path:
+          type: string
+          description: Путь
+          example: /api/v1/exercises/10
+      description: Структура ответа с информацией об ошибке
+    UserResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          description: Уникальный идентификатор пользователя
+          format: uuid
+          example: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+        email:
+          type: string
+          description: Email пользователя
+          example: john@example.com
+        fullName:
+          type: string
+          description: Полное имя пользователя
+        isActive:
+          type: boolean
+          description: Активность пользователя
+          example: true
+        createdAt:
+          type: string
+          description: Дата создания
+          format: date-time
+      description: Объект ответа пользователя
+    ShareRequest:
+      required:
+      - fileId
+      - permission
+      - sharedWithEmail
+      - token
+      type: object
+      properties:
+        fileId:
+          type: string
+          description: ID файла
+          format: uuid
+          example: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+        sharedWithEmail:
+          type: string
+          description: Email получателя шаринга
+          example: friend@example.com
+        permission:
+          type: string
+          description: Права доступа к файлу
+          example: VIEW
+          enum:
+          - VIEW
+          - EDIT
+        token:
+          type: string
+          description: Токен шаринга
+          example: b5a1c2...
+        expiresAt:
+          type: string
+          description: Дата истечения доступа
+          format: date-time
+      description: Запрос объекта расшаривания файла
+    ShareResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          description: Уникальный идентификатор шаринга
+          format: uuid
+          example: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+        fileId:
+          type: string
+          description: ID файла
+          format: uuid
+          example: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+        sharedWithEmail:
+          type: string
+          description: Email получателя
+          example: friend@example.com
+        permission:
+          type: string
+          description: Права доступа к файлу
+          example: VIEW
+          enum:
+          - VIEW
+          - EDIT
+        token:
+          type: string
+          description: Токен шаринга
+        expiresAt:
+          type: string
+          description: Дата истечения доступа
+          format: date-time
+        createdAt:
+          type: string
+          description: Дата создания
+          format: date-time
+      description: Объект ответа расшаривания файла
+    FileRequest:
+      required:
+      - algorithm
+      - fileSize
+      - filename
+      - hash
+      - ownerId
+      - storagePath
+      type: object
+      properties:
+        ownerId:
+          type: string
+          description: ID владельца файла
+          format: uuid
+          example: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+        filename:
+          type: string
+          description: Имя файла
+          example: report.pdf
+        fileSize:
+          type: integer
+          description: Размер файла в байтах
+          format: int64
+          example: 123456
+        storagePath:
+          type: string
+          description: Путь к файлу в хранилище
+          example: /storage/files/abc123
+        algorithm:
+          type: string
+          description: Алгоритм хэша
+          example: SHA-256
+        hash:
+          type: string
+          description: Хэш для проверки целостности
+          example: 9f8d3a...
+        expiresAt:
+          type: string
+          description: Дата истечения доступа/срок жизни файла
+          format: date-time
+      description: Запрос объекта файла на создание или обновление
+    FileResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          description: Уникальный идентификатор файла
+          format: uuid
+          example: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+        ownerId:
+          type: string
+          description: ID владельца
+          format: uuid
+          example: 3fa85f64-5717-4562-b3fc-2c963f66afa7
+        filename:
+          type: string
+          description: Имя файла
+          example: report.pdf
+        fileSize:
+          type: integer
+          description: Размер файла в байтах
+          format: int64
+          example: 123456
+        storagePath:
+          type: string
+          description: Путь хранения
+        algorithm:
+          type: string
+          description: Алгоритм хэша
+          example: SHA-256
+        hash:
+          type: string
+          description: Хэш для проверки целостности
+        expiresAt:
+          type: string
+          description: Дата истечения доступа
+          format: date-time
+        createdAt:
+          type: string
+          description: Дата создания
+          format: date-time
+      description: Объект ответа файла
+    AccessRequestRequest:
+      required:
+      - fileId
+      - requestMessage
+      - status
+      - userId
+      type: object
+      properties:
+        fileId:
+          type: string
+          description: ID файла
+          format: uuid
+          example: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+        userId:
+          type: string
+          description: ID пользователя (запрашивающего доступ)
+          format: uuid
+          example: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+        status:
+          type: string
+          description: Статус запроса на доступ к файлу
+          example: PENDING
+          enum:
+          - PENDING
+          - APPROVED
+          - REJECTED
+        requestMessage:
+          type: string
+          description: Сообщение запроса
+          example: Нужен доступ для работы с файлом
+        reviewedById:
+          type: string
+          description: "ID пользователя, который рассмотрел запрос"
+          format: uuid
+        responseMessage:
+          type: string
+          description: Сообщение ответа владельца файла
+        reviewedAt:
+          type: string
+          description: Дата рассмотрения
+          format: date-time
+        expiresAt:
+          type: string
+          description: Дата истечения срока запроса
+          format: date-time
+      description: Запрос объекта запроса на доступ к файлу
+    AccessRequestResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          description: Уникальный идентификатор запроса
+          format: uuid
+          example: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+        fileId:
+          type: string
+          description: ID файла
+          format: uuid
+          example: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+        userId:
+          type: string
+          description: "ID пользователя, который запросил доступ"
+          format: uuid
+          example: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+        status:
+          type: string
+          description: Статус запроса на доступ к файлу
+          example: PENDING
+          enum:
+          - PENDING
+          - APPROVED
+          - REJECTED
+        requestMessage:
+          type: string
+          description: Сообщение запроса
+        reviewedById:
+          type: string
+          description: "ID пользователя, который рассмотрел запрос"
+          format: uuid
+        responseMessage:
+          type: string
+          description: Сообщение ответа владельца файла
+        reviewedAt:
+          type: string
+          description: Дата рассмотрения
+          format: date-time
+        expiresAt:
+          type: string
+          description: Дата истечения срока запроса
+          format: date-time
+        createdAt:
+          type: string
+          description: Дата создания
+          format: date-time
+      description: Объект ответа запроса на доступ к файлу
